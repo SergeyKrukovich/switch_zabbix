@@ -4,14 +4,14 @@
 class SwitchPorts_CWidgetFieldHoverRows extends CWidgetField {
 
 	#table;
-	#form;
+	#item_picker;
 	#max_rows;
 
-	constructor({name, form_name, value, max_rows}) {
+	constructor({name, form_name, value, item_picker_id, max_rows}) {
 		super({name, form_name});
 
 		this.#table = document.getElementById(`${name}-table`);
-		this.#form = document.forms[form_name];
+		this.#item_picker = document.getElementById(item_picker_id);
 		this.#max_rows = max_rows;
 
 		jQuery(this.#table)
@@ -27,7 +27,7 @@ class SwitchPorts_CWidgetFieldHoverRows extends CWidgetField {
 
 		this.#table.addEventListener('input', () => this.dispatchUpdateEvent());
 		this.#table.addEventListener('change', () => this.dispatchUpdateEvent());
-		jQuery(this.#form.querySelector('[name="hover_itemids[]"]')).on('change', () => {
+		jQuery(this.#item_picker).on('change', () => {
 			this.#updateItemOptions();
 			this.dispatchUpdateEvent();
 		});
@@ -58,8 +58,7 @@ class SwitchPorts_CWidgetFieldHoverRows extends CWidgetField {
 	}
 
 	#updateItemOptions() {
-		const item_picker = this.#form.querySelector('[name="hover_itemids[]"]');
-		const items = jQuery(item_picker).multiSelect('getData').map(item => ({
+		const items = jQuery(this.#item_picker).multiSelect('getData').map(item => ({
 			id: item.id,
 			name: `${item.prefix}${item.name}`
 		}));

@@ -14,10 +14,12 @@ use CButtonLink,
 class CWidgetFieldHoverRowsView extends CWidgetFieldView {
 
 	private array $items;
+	private string $item_picker_id;
 
-	public function __construct(CWidgetFieldHoverRows $field, array $items) {
+	public function __construct(CWidgetFieldHoverRows $field, array $items, string $item_picker_id) {
 		$this->field = $field;
 		$this->items = $items;
+		$this->item_picker_id = $item_picker_id;
 	}
 
 	public function getView(): CTable {
@@ -45,6 +47,7 @@ class CWidgetFieldHoverRowsView extends CWidgetFieldView {
 					'name' => $this->field->getName(),
 					'form_name' => $this->form_name,
 					'value' => $this->field->getValue(),
+					'item_picker_id' => $this->item_picker_id,
 					'max_rows' => CWidgetFieldHoverRows::MAX_ROWS
 				], JSON_THROW_ON_ERROR).')
 			);

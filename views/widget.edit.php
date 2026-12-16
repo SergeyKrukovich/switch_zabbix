@@ -28,6 +28,7 @@ $get_item_field = static function(string $field_name) use ($data): CWidgetFieldI
 
 $hover_items = [];
 $hover_itemids = $data['fields']['hover_itemids']->getValue();
+$hover_item_field = $get_item_field('hover_itemids');
 
 if ($hover_itemids) {
 	$items = API::Item()->get([
@@ -54,8 +55,12 @@ $form = (new CWidgetFormView($data))
 	->addField($get_item_field('in_itemids'))
 	->addField($get_item_field('out_itemids'))
 	->addField($get_item_field('crc_itemids'))
-	->addField($get_item_field('hover_itemids'))
+	->addField($hover_item_field)
 	->includeJsFile('widget.edit.js.php')
-	->addField(new CWidgetFieldHoverRowsView($data['fields']['hover_rows'], $hover_items))
+	->addField(new CWidgetFieldHoverRowsView(
+		$data['fields']['hover_rows'],
+		$hover_items,
+		$hover_item_field->getId()
+	))
 	->addField(new CWidgetFieldIntegerBoxView($data['fields']['columns']))
 	->show();

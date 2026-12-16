@@ -4,7 +4,7 @@
 	"type": "widget",
 	"name": "Switch ports",
 	"namespace": "SwitchPorts",
-	"version": "1.7",
+	"version": "1.8",
 	"author": "Sergey Krukovich",
 	"widget": {
 		"refresh_rate": "30",

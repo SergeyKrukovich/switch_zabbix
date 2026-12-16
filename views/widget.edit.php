@@ -5,15 +5,21 @@
  * @var array $data
  */
 
-$get_item_field = static function(string $field_name) use ($data): CWidgetFieldMultiSelectItemView {
-	$field = new CWidgetFieldMultiSelectItemView($data['fields'][$field_name]);
+class CWidgetFieldMultiSelectItemSourceView extends CWidgetFieldMultiSelectItemView {
 
-	$field
+	protected function getPopupParameters(): array {
+		$parameters = parent::getPopupParameters();
+		unset($parameters['hide_host_filter']);
+
+		return $parameters;
+	}
+}
+
+$get_item_field = static function(string $field_name) use ($data): CWidgetFieldMultiSelectItemSourceView {
+	return (new CWidgetFieldMultiSelectItemSourceView($data['fields'][$field_name]))
 		->setPopupParameter('hostid', '')
 		->setPopupParameter('real_hosts', true)
 		->setPopupParameter('resolve_macros', true);
-
-	return $field;
 };
 
 $form = (new CWidgetFormView($data))

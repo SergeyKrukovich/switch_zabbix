@@ -14,12 +14,12 @@ traffic.
 ## Configure item keys
 
 For each role (port description, status, incoming traffic, outgoing traffic,
-and CRC), click **Select** and choose the network host and item to use as the
-reference. The selector can list items inherited from templates linked to the
-chosen host. Select reference items from any host or template; the widget
-matches their keys on the active host, replacing the numeric port index
-automatically. Leave a role empty if you do not need it. A status item should
-return the standard `ifOperStatus` values from 1 to 7.
+and CRC), click **Select**. In the **Items** dialog, choose a host in the host
+filter to load its items, including items inherited from linked templates,
+then select the reference item. The widget matches its key on the active host,
+replacing the numeric port index automatically. Leave a role empty if you do
+not need it. A status item should return the standard `ifOperStatus` values
+from 1 to 7.
 
 The port description is shown on the card. Traffic and CRC values appear when
 you hover over a port (or focus it with the keyboard). Traffic is shown in bits

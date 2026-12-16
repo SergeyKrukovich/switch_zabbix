@@ -15,6 +15,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$ports = [];
 		$host_name = '';
 		$host_ip = '';
+		$host_sysdescr = '';
 
 		if ((!$this->isTemplateDashboard() || $hostids) && $hostid !== false && $hostid !== null
 				&& $hostid !== '') {
@@ -37,6 +38,19 @@ class WidgetView extends CControllerDashboardWidgetView {
 						break;
 					}
 				}
+			}
+
+			$sysdescr_items = API::Item()->get([
+				'output' => ['itemid', 'value_type'],
+				'hostids' => [$hostid],
+				'filter' => ['key_' => 'sysDescr.0'],
+				'webitems' => true
+			]);
+
+			if ($sysdescr_items) {
+				$sysdescr_item = reset($sysdescr_items);
+				$sysdescr_values = Manager::History()->getLastValues([$sysdescr_item]);
+				$host_sysdescr = $sysdescr_values[$sysdescr_item['itemid']][0]['value'] ?? '';
 			}
 
 			$item_fields = [
@@ -156,6 +170,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'name' => $this->getInput('name', $this->widget->getDefaultName()),
 			'host_name' => $host_name,
 			'host_ip' => $host_ip,
+			'host_sysdescr' => $host_sysdescr,
 			'ports' => array_values($ports),
 			'user' => [
 				'debug_mode' => $this->getDebugMode()

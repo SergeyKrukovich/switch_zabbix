@@ -17,6 +17,15 @@ if ($host_identity !== '') {
 	$view->addItem((new CDiv($host_identity))->addClass('switch-host-identity'));
 }
 
+if ($data['host_sysdescr'] !== '') {
+	$view->addItem(
+		(new CDiv([
+			(new CSpan('sysDescr.0:'))->addClass('switch-host-sysdescr-key'),
+			new CSpan($data['host_sysdescr'])
+		]))->addClass('switch-host-sysdescr')
+	);
+}
+
 if (!$data['ports']) {
 	$grid->addItem((new CDiv(_('No interface items found')))->addClass('switch-port-empty'));
 }

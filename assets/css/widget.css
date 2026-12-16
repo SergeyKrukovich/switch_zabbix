@@ -11,6 +11,18 @@
 	font-weight: 600;
 }
 
+.switch-host-sysdescr {
+	display: flex;
+	gap: 6px;
+	padding: 2px 16px 0;
+	color: #596675;
+	font-size: 0.95em;
+}
+
+.switch-host-sysdescr-key {
+	font-weight: 600;
+}
+
 .switch-port {
 	position: relative;
 	min-width: 0;
@@ -56,17 +68,18 @@
 }
 
 .switch-port-icon-up::after {
-	background: #4fc36a;
-	box-shadow: 0 0 5px #4fc36a;
+	background: linear-gradient(90deg, #39b85a, #72e58d 50%, #39b85a);
+	box-shadow: 0 0 8px 1px #43d66b99;
 }
 
 .switch-port-icon-down::after {
-	background: #000;
+	background: #89939f;
+	box-shadow: 0 0 5px #89939f88;
 }
 
 .switch-port-icon-warning::after {
-	background: #f0b646;
-	box-shadow: 0 0 5px #f0b646;
+	background: linear-gradient(90deg, #e6a52f, #ffd36d 50%, #e6a52f);
+	box-shadow: 0 0 8px 1px #f0b64688;
 }
 
 .switch-port-icon-jack {
@@ -118,11 +131,11 @@
 }
 
 .switch-port-status-up {
-	color: #278b30;
+	color: #18852b;
 }
 
 .switch-port-status-down {
-	color: #000;
+	color: #707b87;
 }
 
 .switch-port-status-warning {

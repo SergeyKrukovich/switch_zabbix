@@ -25,8 +25,9 @@ The port description is shown on the card. Traffic and CRC values appear when
 you hover over a port (or focus it with the keyboard). Traffic is shown in bits
 per second when the selected item's units are `bps`.
 
-The widget also displays the host name and its primary interface IP address.
-Each port's bottom-edge status bar uses green for Up, black for Down, yellow
+The widget also displays the host name, its primary interface IP address, and
+the latest value of the host item with key `sysDescr.0` (when available).
+Each port's bottom-edge status bar uses green for Up, gray for Down, yellow
 for transitional states, and gray when the status is unknown.
 
 The layout shows up to 12 ports per row; narrower dashboard columns will fit
@@ -39,12 +40,12 @@ The status comes from the SNMP `ifOperStatus` value:
 | State | Meaning | Indicator |
 | --- | --- | --- |
 | Up | Interface is operational | Green |
-| Down | Interface is down | Black |
+| Down | Interface is down | Gray |
 | Testing | Interface is in testing mode | Yellow |
 | Unknown | Status cannot be determined | Gray |
 | Dormant | Interface is waiting for an external action | Yellow |
-| Not present | Interface hardware is missing | Black |
-| Lower layer down | A lower-layer interface is down | Black |
+| Not present | Interface hardware is missing | Gray |
+| Lower layer down | A lower-layer interface is down | Gray |
 | No data | No recent status value is available | Gray |
 
 ## Install

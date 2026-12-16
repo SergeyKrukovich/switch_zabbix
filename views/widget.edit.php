@@ -10,7 +10,6 @@ $get_item_field = static function(string $field_name) use ($data): CWidgetFieldM
 
 	$field
 		->setPopupParameter('hostid', '')
-		->setPopupParameter('hide_host_filter', false)
 		->setPopupParameter('real_hosts', true)
 		->setPopupParameter('resolve_macros', true);
 

@@ -13,16 +13,84 @@
 	background: #fff;
 }
 
+.switch-port-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+
+.switch-port-icon {
+	position: relative;
+	flex: 0 0 42px;
+	width: 42px;
+	height: 40px;
+	border: 1px solid #405064;
+	border-radius: 4px;
+	background: linear-gradient(145deg, #344255, #202b39);
+	box-shadow: inset 0 1px 2px #ffffff20;
+}
+
+.switch-port-icon-jack {
+	position: absolute;
+	top: 7px;
+	left: 8px;
+	width: 24px;
+	height: 19px;
+	border: 1px solid #bac7d5;
+	border-top: 0;
+	border-radius: 0 0 2px 2px;
+	background: #17212d;
+	clip-path: polygon(0 0, 29% 0, 29% 20%, 71% 20%, 71% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.switch-port-icon-contacts {
+	position: absolute;
+	z-index: 1;
+	top: 11px;
+	left: 12px;
+	width: 17px;
+	height: 5px;
+	background: repeating-linear-gradient(90deg, #e6bb61 0 1px, transparent 1px 2px);
+}
+
+.switch-port-icon-led {
+	position: absolute;
+	bottom: 4px;
+	left: 19px;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: #8a939d;
+}
+
+.switch-port-icon-up .switch-port-icon-led {
+	background: #4fc36a;
+	box-shadow: 0 0 5px #4fc36a;
+}
+
+.switch-port-icon-down .switch-port-icon-led {
+	background: #ed5a5a;
+	box-shadow: 0 0 5px #ed5a5a;
+}
+
+.switch-port-icon-warning .switch-port-icon-led {
+	background: #f0b646;
+	box-shadow: 0 0 5px #f0b646;
+}
+
+.switch-port-heading {
+	min-width: 0;
+}
+
 .switch-port-label {
 	overflow: hidden;
-	margin-bottom: 8px;
 	font-weight: 600;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
 .switch-port-status {
-	margin-bottom: 8px;
 	font-size: 0.9em;
 	font-weight: 600;
 }

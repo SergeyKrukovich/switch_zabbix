@@ -1,7 +1,8 @@
 # Switch ports widget for Zabbix 7.0
 
-A dashboard widget that displays switch interfaces as port cards with the
-discovered interface label, operational status, and incoming/outgoing traffic.
+A dashboard widget that displays switch interfaces as port cards with an RJ-45
+icon, discovered interface label, operational status, and incoming/outgoing
+traffic.
 
 ## Requirements
 

@@ -9,7 +9,7 @@ $view = new CWidgetView($data);
 $grid = (new CDiv())->addClass('switch-ports-grid');
 
 if (!$data['ports']) {
-	$grid->addItem((new CDiv(_('No interface items found')))->addClass('switch-ports-empty'));
+	$grid->addItem((new CDiv(_('No interface items found')))->addClass('switch-port-empty'));
 }
 else {
 	foreach ($data['ports'] as $port) {

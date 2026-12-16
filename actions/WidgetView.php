@@ -10,11 +10,12 @@ use Manager;
 class WidgetView extends CControllerDashboardWidgetView {
 
 	protected function doAction(): void {
-		$hostids = $this->fields_values['hostid'] ?? [];
+		$hostids = $this->fields_values['override_hostid'] ?? [];
 		$hostid = is_array($hostids) ? reset($hostids) : $hostids;
 		$ports = [];
 
-		if ($hostid !== false && $hostid !== null && $hostid !== '') {
+		if ((!$this->isTemplateDashboard() || $hostids) && $hostid !== false && $hostid !== null
+				&& $hostid !== '') {
 			$items = API::Item()->get([
 				'output' => ['itemid', 'name', 'key_', 'value_type', 'units'],
 				'hostids' => [$hostid],

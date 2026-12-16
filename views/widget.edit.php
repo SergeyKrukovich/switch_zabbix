@@ -6,5 +6,5 @@
  */
 
 $form = (new CWidgetFormView($data))
-	->addField(new CWidgetFieldMultiSelectHostView($data['fields']['hostid']))
+	->addField(new CWidgetFieldMultiSelectOverrideHostView($data['fields']['override_hostid']))
 	->show();

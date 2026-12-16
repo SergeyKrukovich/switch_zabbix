@@ -20,4 +20,9 @@ Traffic is shown in bits per second when item units are `bps`.
 2. In Zabbix, open **Administration → General → Modules** and scan the module
    directory.
 3. Enable **Switch ports**.
-4. Add the **Switch ports** widget to a dashboard and select the switch host.
+4. Add the **Switch ports** widget to a dashboard.
+
+On a host/template dashboard, the widget automatically uses that dashboard's
+current host context. This allows one dashboard (opened for example from a
+network map) to show the ports of whichever host was opened. On a regular
+dashboard, select **Override host** in the widget settings.

@@ -3,7 +3,9 @@
 namespace Modules\SwitchPorts\Includes;
 
 use Zabbix\Widgets\CWidgetForm;
+use Zabbix\Widgets\CWidgetField;
 use Zabbix\Widgets\Fields\{
+	CWidgetFieldMultiSelectHost,
 	CWidgetFieldMultiSelectItem,
 	CWidgetFieldMultiSelectOverrideHost
 };
@@ -13,6 +15,9 @@ class WidgetForm extends CWidgetForm {
 	public function addFields(): self {
 		return $this
 			->addField(new CWidgetFieldMultiSelectOverrideHost())
+			->addField((new CWidgetFieldMultiSelectHost('item_source_hostid', _('Item source host')))
+				->setMultiple(false)
+				->setFlags(CWidgetField::FLAG_NOT_EMPTY | CWidgetField::FLAG_LABEL_ASTERISK))
 			->addField((new CWidgetFieldMultiSelectItem('description_itemids', _('Port description items')))
 				->setMultiple())
 			->addField((new CWidgetFieldMultiSelectItem('status_itemids', _('Port status items')))

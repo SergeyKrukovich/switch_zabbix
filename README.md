@@ -13,13 +13,18 @@ traffic.
 
 ## Configure item keys
 
-In the widget settings, select one or more reference items for each available
-role: port description, status, incoming traffic, outgoing traffic, and CRC.
-The widget matches items on the active host using the selected key patterns;
-the numeric port index is replaced automatically, so the selected items can
-come from a reference switch when using a host dashboard. Leave a role empty
-if you do not need it. A status item should return the standard `ifOperStatus`
-values from 1 to 7.
+In the widget settings, first select an **Item source host**. The item selectors
+then show that host's items, including items inherited from its linked
+templates. Select one or more reference items for each role: port description,
+status, incoming traffic, outgoing traffic, and CRC. Items may come from
+different templates as long as they belong to the selected host. The widget
+matches their keys on the active host; the numeric port index is replaced
+automatically. Leave a role empty if you do not need it. A status item should
+return the standard `ifOperStatus` values from 1 to 7.
+
+The **Item source host** is only used to populate the item selectors; it does
+not change which host is displayed. The active host still comes from the
+dashboard context or **Override host**.
 
 The port description is shown on the card. Traffic and CRC values appear when
 you hover over a port (or focus it with the keyboard). Traffic is shown in bits

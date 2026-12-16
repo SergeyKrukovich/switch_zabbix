@@ -21,6 +21,9 @@ replacing the numeric port index automatically. Leave a role empty if you do
 not need it. A status item should return the standard `ifOperStatus` values
 from 1 to 7.
 
+When updating an existing widget, open its settings and save once to migrate
+previously selected items.
+
 The port description is shown on the card. Traffic and CRC values appear when
 you hover over a port (or focus it with the keyboard). Traffic is shown in bits
 per second when the selected item's units are `bps`.

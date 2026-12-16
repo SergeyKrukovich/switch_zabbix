@@ -5,7 +5,7 @@
  * @var array $data
  */
 
-class CWidgetFieldMultiSelectItemSourceView extends CWidgetFieldMultiSelectItemView {
+class CWidgetFieldItemReferenceView extends CWidgetFieldMultiSelectItemView {
 
 	protected function getPopupParameters(): array {
 		$parameters = parent::getPopupParameters();
@@ -15,8 +15,10 @@ class CWidgetFieldMultiSelectItemSourceView extends CWidgetFieldMultiSelectItemV
 	}
 }
 
-$get_item_field = static function(string $field_name) use ($data): CWidgetFieldMultiSelectItemSourceView {
-	return (new CWidgetFieldMultiSelectItemSourceView($data['fields'][$field_name]))
+$get_item_field = static function(string $field_name) use ($data): CWidgetFieldItemReferenceView {
+	$field = new CWidgetFieldItemReferenceView($data['fields'][$field_name]);
+
+	return $field
 		->setPopupParameter('hostid', '')
 		->setPopupParameter('real_hosts', true)
 		->setPopupParameter('resolve_macros', true);

@@ -5,7 +5,6 @@ namespace Modules\SwitchPorts\Includes;
 use API;
 use Zabbix\Widgets\CWidgetForm;
 use Zabbix\Widgets\Fields\{
-	CWidgetFieldCheckBoxList,
 	CWidgetFieldIntegerBox,
 	CWidgetFieldSelect,
 	CWidgetFieldMultiSelectOverrideHost
@@ -35,14 +34,66 @@ class WidgetForm extends CWidgetForm {
 				->setMultiple())
 			->addField((new CWidgetFieldItemReference('crc_itemids', _('CRC items')))
 				->setMultiple())
-			->addField(
-				(new CWidgetFieldCheckBoxList('visible_metrics', _('Show on hover'), [
-					Widget::METRIC_IN => _('Incoming traffic'),
-					Widget::METRIC_OUT => _('Outgoing traffic'),
-					Widget::METRIC_CRC => _('CRC')
-				]))->setDefault([Widget::METRIC_IN, Widget::METRIC_OUT, Widget::METRIC_CRC])
-			)
+			->addField((new CWidgetFieldItemReference('hover_itemids', _('Hover data items')))
+				->setMultiple()
+				->setDefault($this->getDefaultHoverItemIds()))
+			->addField(new CWidgetFieldHoverRows('hover_rows', _('Show on hover'), $this->getDefaultHoverRows()))
 			->addField((new CWidgetFieldIntegerBox('columns', _('Ports per row'), 1, 12))->setDefault(12));
+	}
+
+	private function getDefaultHoverRows(): array {
+		if (array_key_exists('hover_rows', $this->values)) {
+			return [];
+		}
+
+		$visible_metrics = $this->values['visible_metrics']
+			?? [Widget::METRIC_IN, Widget::METRIC_OUT, Widget::METRIC_CRC];
+		$metric_fields = [
+			Widget::METRIC_IN => ['in_itemids', _('In')],
+			Widget::METRIC_OUT => ['out_itemids', _('Out')],
+			Widget::METRIC_CRC => ['crc_itemids', _('CRC')]
+		];
+		$itemids = [];
+		$rows = [];
+
+		foreach ($metric_fields as $metric => [$field, $label]) {
+			if (!in_array($metric, $visible_metrics)) {
+				continue;
+			}
+
+			foreach ($this->values[$field] ?? [] as $itemid) {
+				$itemids[] = (string) $itemid;
+				$rows[(string) $itemid] = ['label' => $label];
+			}
+		}
+
+		if (!$itemids) {
+			return [];
+		}
+
+		$items = API::Item()->get([
+			'output' => ['itemid'],
+			'itemids' => $itemids,
+			'webitems' => true
+		]);
+
+		foreach ($items as $item) {
+			if (isset($rows[$item['itemid']])) {
+				$rows[$item['itemid']]['itemid'] = $item['itemid'];
+			}
+		}
+
+		return array_values($rows);
+	}
+
+	private function getDefaultHoverItemIds(): array {
+		$itemids = [];
+
+		foreach (['in_itemids', 'out_itemids', 'crc_itemids'] as $field) {
+			$itemids = array_merge($itemids, $this->values[$field] ?? []);
+		}
+
+		return array_values(array_unique($itemids));
 	}
 
 	private function getDescriptionTags(): array {

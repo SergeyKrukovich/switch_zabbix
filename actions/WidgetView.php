@@ -17,6 +17,10 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$host_name = '';
 		$host_ip = '';
 		$host_sysdescr = '';
+		$hover_rows = array_values(array_filter($this->fields_values['hover_rows'] ?? [],
+			static fn(array $row): bool => ($row['label'] ?? '') !== ''
+				&& ($row['itemid'] ?? '') !== ''
+		));
 
 		if ((!$this->isTemplateDashboard() || $hostids) && $hostid !== false && $hostid !== null
 				&& $hostid !== '') {
@@ -67,6 +71,14 @@ class WidgetView extends CControllerDashboardWidgetView {
 				$selected_itemids = array_merge($selected_itemids, $this->fields_values[$field] ?? []);
 			}
 
+			$configured_hover_rows = $this->fields_values['hover_rows'] ?? [];
+
+			foreach ($configured_hover_rows as $row) {
+				if (($row['itemid'] ?? '') !== '') {
+					$selected_itemids[] = $row['itemid'];
+				}
+			}
+
 			$selected_itemids = array_values(array_unique($selected_itemids));
 			$selected_items = $selected_itemids
 				? API::Item()->get([
@@ -75,6 +87,51 @@ class WidgetView extends CControllerDashboardWidgetView {
 					'webitems' => true
 				])
 				: [];
+			$hover_rows = array_key_exists('hover_rows', $this->fields_values)
+				? $configured_hover_rows
+				: null;
+
+			if ($hover_rows === null) {
+				$hover_rows = [];
+				$visible_metrics = $this->fields_values['visible_metrics']
+					?? [Widget::METRIC_IN, Widget::METRIC_OUT, Widget::METRIC_CRC];
+				$default_hover_fields = [
+					'in_itemids' => [Widget::METRIC_IN, _('In')],
+					'out_itemids' => [Widget::METRIC_OUT, _('Out')],
+					'crc_itemids' => [Widget::METRIC_CRC, _('CRC')]
+				];
+
+				foreach ($default_hover_fields as $field => [$metric, $label]) {
+					if (!in_array($metric, $visible_metrics)) {
+						continue;
+					}
+
+					foreach ($selected_items as $item) {
+						if (in_array($item['itemid'], $this->fields_values[$field] ?? [])) {
+							$hover_rows[] = ['label' => $label, 'itemid' => $item['itemid']];
+						}
+					}
+				}
+			}
+
+			$hover_rows = array_values(array_filter($hover_rows, static fn(array $row): bool =>
+				($row['label'] ?? '') !== '' && ($row['itemid'] ?? '') !== ''
+			));
+			$hover_patterns = [];
+			$selected_item_keys = [];
+
+			foreach ($selected_items as $item) {
+				$selected_item_keys[$item['itemid']] = $item['key_'];
+			}
+
+			foreach ($hover_rows as $row_index => $row) {
+				$item_key = $selected_item_keys[$row['itemid']] ?? '';
+
+				if (($pattern = $this->getItemPattern($item_key)) !== null) {
+					$hover_patterns[$pattern][] = $row_index;
+				}
+			}
+
 			$selected_patterns = [];
 
 			foreach ($item_fields as $type => $field) {
@@ -122,7 +179,9 @@ class WidgetView extends CControllerDashboardWidgetView {
 					}
 				}
 
-				if (!$matched_types) {
+				$matched_hover_rows = $hover_patterns[$pattern] ?? [];
+
+				if (!$matched_types && !$matched_hover_rows) {
 					continue;
 				}
 
@@ -135,7 +194,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 						'status_class' => 'unknown',
 						'in' => _('No data'),
 						'out' => _('No data'),
-						'crc' => _('No data')
+						'crc' => _('No data'),
+						'hover' => []
 					];
 				}
 
@@ -150,7 +210,12 @@ class WidgetView extends CControllerDashboardWidgetView {
 					}
 
 					$interface_items[$item['itemid']] = $item;
-					$item_types[$item['itemid']][] = [$type, $index];
+					$item_types[$item['itemid']][] = [$type, $index, null];
+				}
+
+				foreach ($matched_hover_rows as $row_index) {
+					$interface_items[$item['itemid']] = $item;
+					$item_types[$item['itemid']][] = ['hover', $index, $row_index];
 				}
 			}
 
@@ -160,12 +225,15 @@ class WidgetView extends CControllerDashboardWidgetView {
 				foreach ($interface_items as $itemid => $item) {
 					$value = $last_values[$item['itemid']][0]['value'] ?? null;
 
-					foreach ($item_types[$itemid] as [$type, $index]) {
+					foreach ($item_types[$itemid] as [$type, $index, $hover_index]) {
 						if ($value === null) {
 							continue;
 						}
 
-						if ($type === 'status') {
+						if ($type === 'hover') {
+							$ports[$index]['hover'][$hover_index] = $this->formatTraffic($value, $item['units']);
+						}
+						elseif ($type === 'status') {
 							[$ports[$index]['status'], $ports[$index]['status_class']] = $this->getStatus($value);
 						}
 						elseif ($type === 'description') {
@@ -179,17 +247,16 @@ class WidgetView extends CControllerDashboardWidgetView {
 			}
 
 			uksort($ports, 'strnatcmp');
+			$ordinal = 1;
 
-			foreach ($ports as $index => &$port) {
+			foreach ($ports as &$port) {
 				$port['label'] = $label_mode === Widget::LABEL_ITEM_TAG && $port['label_tag'] !== ''
 					? $port['label_tag']
-					: _s('Port %1$s', $index);
+					: _s('Port %1$s', $ordinal);
+				$ordinal++;
 			}
 			unset($port);
 		}
-
-		$visible_metrics = $this->fields_values['visible_metrics']
-			?? [Widget::METRIC_IN, Widget::METRIC_OUT, Widget::METRIC_CRC];
 
 		$this->setResponse(new CControllerResponseData([
 			'name' => $this->getInput('name', $this->widget->getDefaultName()),
@@ -197,7 +264,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'host_ip' => $host_ip,
 			'host_sysdescr' => $host_sysdescr,
 			'ports' => array_values($ports),
-			'visible_metrics' => $visible_metrics,
+			'hover_rows' => $hover_rows,
 			'columns' => (int) ($this->fields_values['columns'] ?? 12),
 			'user' => [
 				'debug_mode' => $this->getDebugMode()

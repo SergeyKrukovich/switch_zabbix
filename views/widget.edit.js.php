@@ -1,77 +1,78 @@
-<?php
-
+<?php declare(strict_types = 0);
 ?>
 
-window.widget_switch_ports_form = new class {
-	init() {
-		this._form = document.getElementById('widget-dialogue-form');
-		this._columns = this._form.querySelector('#columns');
-		this._label_mode = this._form.querySelector('#label_mode');
-		this._label_tag = this._form.querySelector('#label_tag');
-		this._preview_grid = this._form.querySelector('.switch-port-preview-grid');
-		this._description_items = this._form.querySelector('#description_itemids');
+class SwitchPorts_CWidgetFieldHoverRows extends CWidgetField {
 
-		this._form.addEventListener('change', event => {
-			if (event.target === this._label_mode) {
-				this._label_tag.closest('.form-field').style.display =
-					this._label_mode.value == 1 ? '' : 'none';
-			}
+	#table;
+	#form;
+	#max_rows;
 
-			this.updatePreview();
+	constructor({name, form_name, value, max_rows}) {
+		super({name, form_name});
+
+		this.#table = document.getElementById(`${name}-table`);
+		this.#form = document.forms[form_name];
+		this.#max_rows = max_rows;
+
+		jQuery(this.#table)
+			.dynamicRows({
+				template: `#${name}-row-tmpl`,
+				allow_empty: true,
+				rows: value
+			})
+			.on('afteradd.dynamicRows, afterremove.dynamicRows, tableupdate.dynamicRows', () => {
+				this.#update();
+				this.dispatchUpdateEvent();
+			});
+
+		this.#table.addEventListener('input', () => this.dispatchUpdateEvent());
+		this.#table.addEventListener('change', () => this.dispatchUpdateEvent());
+		jQuery(this.#form.querySelector('[name="hover_itemids[]"]')).on('change', () => {
+			this.#updateItemOptions();
+			this.dispatchUpdateEvent();
 		});
 
-		let reload_timer = null;
-		new MutationObserver(() => {
-			clearTimeout(reload_timer);
-			reload_timer = setTimeout(() => ZABBIX.Dashboard.reloadWidgetProperties(), 100);
-		}).observe(this._description_items, {childList: true, subtree: true});
-
-		this._label_tag.closest('.form-field').style.display =
-			this._label_mode.value == 1 ? '' : 'none';
-		this.updatePreview();
+		this.#update();
 	}
 
-	updatePreview() {
-		const columns = Math.max(1, Math.min(12, Number.parseInt(this._columns.value, 10) || 12));
-		this._preview_grid.style.setProperty('--switch-port-preview-columns', columns);
-		this._preview_grid.querySelectorAll('.switch-port-preview-card').forEach((port, index) => {
-			port.hidden = index >= columns;
+	getExtraFields() {
+		const rows = Array.from(this.#table.querySelectorAll('.form_row')).map(row => ({
+			label: row.querySelector('input[name$="[label]"]').value,
+			itemid: row.querySelector('select[name$="[itemid]"]').value
+		}));
+
+		return {[this.getName()]: rows};
+	}
+
+	#update() {
+		const rows = this.#table.querySelectorAll('.form_row');
+
+		rows.forEach((row, index) => {
+			for (const field of row.querySelectorAll(`[name^="${this.getName()}["]`)) {
+				field.name = field.name.replace(/\[\d+]/g, `[${index}]`);
+			}
 		});
 
-		const enabled_metrics = new Set(
-			Array.from(this._form.querySelectorAll('[name="visible_metrics[]"]:checked'))
-				.map(checkbox => Number.parseInt(checkbox.value, 10))
-		);
-		const metric_rows = [
-			['in', 1, 'In', '125 Mbps'],
-			['out', 2, 'Out', '80 Mbps'],
-			['crc', 3, 'CRC', '0']
-		];
+		this.#table.querySelector('.element-table-add').disabled = rows.length >= this.#max_rows;
+		this.#updateItemOptions();
+	}
 
-		for (const [metric, id, label, value] of metric_rows) {
-			for (const row of this._preview_grid.querySelectorAll(`.preview-${metric}`)) {
-				row.remove();
+	#updateItemOptions() {
+		const item_picker = this.#form.querySelector('[name="hover_itemids[]"]');
+		const items = jQuery(item_picker).multiSelect('getData').map(item => ({
+			id: item.id,
+			name: `${item.prefix}${item.name}`
+		}));
+
+		for (const select of this.#table.querySelectorAll('select[name$="[itemid]"]')) {
+			const selected_item = select.value;
+			select.replaceChildren(new Option(select.options[0].textContent, ''));
+
+			for (const item of items) {
+				select.add(new Option(item.name, item.id));
 			}
 
-			if (enabled_metrics.has(id)) {
-				for (const details of this._preview_grid.querySelectorAll('.switch-port-preview-details')) {
-					const row = document.createElement('div');
-					row.className = `switch-port-traffic-row preview-${metric}`;
-					row.append(document.createTextNode(label), document.createTextNode(value));
-					details.append(row);
-				}
-			}
-		}
-
-		if (this._label_mode.value == 1 && this._label_tag.value !== '') {
-			this._preview_grid.querySelectorAll('.switch-port-label').forEach((label, index) => {
-				label.textContent = `Tag value ${index + 1}`;
-			});
-		}
-		else {
-			this._preview_grid.querySelectorAll('.switch-port-label').forEach((label, index) => {
-				label.textContent = `Port ${index + 1}`;
-			});
+			select.value = items.some(item => item.id == selected_item) ? selected_item : '';
 		}
 	}
-};
+}

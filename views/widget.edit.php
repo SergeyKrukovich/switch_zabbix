@@ -1,5 +1,7 @@
 <?php declare(strict_types = 0);
 
+use Modules\SwitchPorts\Includes\CWidgetFieldHoverRowsView;
+
 /**
  * @var CView $this
  * @var array $data
@@ -24,16 +26,23 @@ $get_item_field = static function(string $field_name) use ($data): CWidgetFieldI
 		->setPopupParameter('resolve_macros', true);
 };
 
-$preview_ports = [];
-$preview_statuses = [
-	[_('Up'), 'up'],
-	[_('Down'), 'down'],
-	[_('Dormant'), 'warning']
-];
+$hover_items = [];
+$hover_itemids = $data['fields']['hover_itemids']->getValue();
 
-for ($port = 1; $port <= 12; $port++) {
-	[$status, $status_class] = $preview_statuses[($port - 1) % count($preview_statuses)];
-	$preview_ports[] = switchPortsMakePreviewPort(_s('Port %1$s', $port), $status, $status_class);
+if ($hover_itemids) {
+	$items = API::Item()->get([
+		'output' => ['itemid', 'name', 'key_'],
+		'selectHosts' => ['name'],
+		'itemids' => $hover_itemids,
+		'webitems' => true
+	]);
+
+	foreach ($items as $item) {
+		$host_name = $item['hosts'][0]['name'] ?? '';
+		$hover_items[$item['itemid']] = $host_name !== ''
+			? $host_name.NAME_DELIMITER.$item['name'].' ['.$item['key_'].']'
+			: $item['name'].' ['.$item['key_'].']';
+	}
 }
 
 $form = (new CWidgetFormView($data))
@@ -45,41 +54,8 @@ $form = (new CWidgetFormView($data))
 	->addField($get_item_field('in_itemids'))
 	->addField($get_item_field('out_itemids'))
 	->addField($get_item_field('crc_itemids'))
-	->addField(new CWidgetFieldCheckBoxListView($data['fields']['visible_metrics']))
-	->addField(new CWidgetFieldIntegerBoxView($data['fields']['columns']))
-	->addItem(
-		(new CDiv([
-			(new CDiv(_('Preview')))->addClass('switch-port-preview-title'),
-			(new CDiv([
-				(new CDiv('Router · 192.0.2.1'))->addClass('switch-host-identity'),
-				(new CDiv($preview_ports))->addClass('switch-port-preview-grid')
-					->addStyle('--switch-port-preview-columns: 12;')
-			]))->addClass('switch-port-preview-surface')
-		]))->addClass('switch-port-preview')
-	)
+	->addField($get_item_field('hover_itemids'))
 	->includeJsFile('widget.edit.js.php')
-	->addJavaScript('window.widget_switch_ports_form.init();')
+	->addField(new CWidgetFieldHoverRowsView($data['fields']['hover_rows'], $hover_items))
+	->addField(new CWidgetFieldIntegerBoxView($data['fields']['columns']))
 	->show();
-
-function switchPortsMakePreviewPort(string $label, string $status, string $status_class): CDiv {
-	return (new CDiv([
-		(new CDiv([
-			(new CDiv([
-				(new CDiv())->addClass('switch-port-icon-contacts'),
-				(new CDiv())->addClass('switch-port-icon-jack')
-			]))->addClass('switch-port-icon switch-port-icon-'.$status_class),
-			(new CDiv([
-				(new CDiv($label))->addClass('switch-port-label'),
-				(new CDiv($status))->addClass('switch-port-status switch-port-status-'.$status_class)
-			]))->addClass('switch-port-heading')
-		]))->addClass('switch-port-title'),
-		(new CDiv([
-			(new CDiv([new CSpan(_('In')), new CSpan('125 Mbps')]))
-				->addClass('switch-port-traffic-row preview-in'),
-			(new CDiv([new CSpan(_('Out')), new CSpan('80 Mbps')]))
-				->addClass('switch-port-traffic-row preview-out'),
-			(new CDiv([new CSpan(_('CRC')), new CSpan('0')]))
-				->addClass('switch-port-traffic-row preview-crc')
-		]))->addClass('switch-port-preview-details')
-	]))->addClass('switch-port switch-port-preview-card');
-}

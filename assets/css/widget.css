@@ -189,42 +189,14 @@
 	opacity: 0.75;
 }
 
-.switch-port-preview {
-	grid-column: 1 / -1;
-	padding-top: 8px;
+.switch-port-hover-label {
+	width: 22%;
 }
 
-.switch-port-preview-title {
-	margin-bottom: 6px;
-	font-weight: 600;
+.switch-port-hover-item-key {
+	width: 68%;
 }
 
-.switch-port-preview-surface {
-	padding: 8px;
-	border: 1px solid rgba(127, 140, 153, 0.45);
-	border-radius: 4px;
-}
-
-.switch-port-preview-grid {
-	display: grid;
-	grid-template-columns: repeat(var(--switch-port-preview-columns, 12), minmax(0, 1fr));
-	gap: 8px;
-}
-
-.switch-port-preview-card {
-	min-width: 0;
-}
-
-.switch-port-preview-card[hidden] {
-	display: none;
-}
-
-.switch-port-preview-details {
-	display: grid;
-	gap: 5px;
-	padding: 10px 12px;
-	border: 1px solid rgba(127, 140, 153, 0.6);
-	border-radius: 4px;
-	background: #eeeeee;
-	color: #20252a;
+.switch-port-hover-remove {
+	width: 10%;
 }

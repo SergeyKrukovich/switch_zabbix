@@ -29,11 +29,17 @@ instead label them using a tag on the selected description item: choose the
 tag name offered in **Port label tag**. The matching port item's tag value is
 then used as its label.
 
-Choose which traffic and CRC rows to show in the hover panel. Set **Ports per
-row** to a value from 1 to 12. The settings dialog includes a preview of the
-port cards and updates it when the width and hover rows change. The hover
-panel uses a light-gray background for readability. Traffic is shown in bits
-per second when the selected item's units are `bps`.
+Choose the available items in **Hover data items**, then configure **Show on
+hover** as a table of rows with a label and item. Use **Add** or **Remove** to
+change the rows. The selected item's key must end with a numeric port index in
+square brackets, such as `net.if.in[ifInOctets.1]`; the widget uses the
+matching key for each port. Existing incoming traffic, outgoing traffic, and
+CRC selections are migrated to hover rows automatically. Set **Ports per
+row** to a value from 1 to 12. The hover panel uses a light-gray background
+for readability.
+
+The widget itself on the dashboard is the live preview; the settings dialog
+does not render a separate sample panel.
 
 The widget also displays the host name, its primary interface IP address, and
 the latest value of the host item with key `sysDescr.0` (when available).

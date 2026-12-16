@@ -5,8 +5,6 @@
  * @var array $data
  */
 
-use Modules\SwitchPorts\Widget;
-
 $view = new CWidgetView($data);
 $grid = (new CDiv())
 	->addClass('switch-ports-grid')
@@ -48,22 +46,12 @@ else {
 		);
 
 		$detail_rows = [];
-		$metric_labels = [
-			'in' => _('In'),
-			'out' => _('Out'),
-			'crc' => _('CRC')
-		];
-		$metric_ids = [
-			'in' => Widget::METRIC_IN,
-			'out' => Widget::METRIC_OUT,
-			'crc' => Widget::METRIC_CRC
-		];
 
-		foreach ($metric_labels as $metric => $label) {
-			if (in_array($metric_ids[$metric], $data['visible_metrics'])) {
-				$detail_rows[] = (new CDiv([new CSpan($label), new CSpan($port[$metric])]))
-					->addClass('switch-port-traffic-row');
-			}
+		foreach ($data['hover_rows'] as $row_index => $row) {
+			$detail_rows[] = (new CDiv([
+				new CSpan($row['label']),
+				new CSpan($port['hover'][$row_index] ?? _('No data'))
+			]))->addClass('switch-port-traffic-row');
 		}
 
 		$icon = (new CDiv([

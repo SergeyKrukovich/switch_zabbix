@@ -7,13 +7,26 @@ traffic.
 ## Requirements
 
 - Zabbix 7.0
-- A monitored switch using the **Network Generic Device by SNMP** template (or
-  another template that creates the same interface item keys):
-  - `net.if.status[ifOperStatus.<ifIndex>]`
-  - `net.if.in[ifInOctets.<ifIndex>]`
-  - `net.if.out[ifOutOctets.<ifIndex>]`
+- A monitored switch with interface items whose keys end in a numeric port
+  index inside square brackets, for example `custom.in[12]` or
+  `net.if.in[ifInOctets.12]`.
 
-Traffic is shown in bits per second when item units are `bps`.
+## Configure item keys
+
+In the widget settings, select one or more reference items for each available
+role: port description, status, incoming traffic, outgoing traffic, and CRC.
+The widget matches items on the active host using the selected key patterns;
+the numeric port index is replaced automatically, so the selected items can
+come from a reference switch when using a host dashboard. Leave a role empty
+if you do not need it. A status item should return the standard `ifOperStatus`
+values from 1 to 7.
+
+The port description is shown on the card. Traffic and CRC values appear when
+you hover over a port (or focus it with the keyboard). Traffic is shown in bits
+per second when the selected item's units are `bps`.
+
+The layout shows up to 12 ports per row; narrower dashboard columns will fit
+fewer.
 
 ## Port status
 

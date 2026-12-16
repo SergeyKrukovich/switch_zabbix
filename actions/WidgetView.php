@@ -16,10 +16,44 @@ class WidgetView extends CControllerDashboardWidgetView {
 
 		if ((!$this->isTemplateDashboard() || $hostids) && $hostid !== false && $hostid !== null
 				&& $hostid !== '') {
+			$item_fields = [
+				'description' => 'description_itemids',
+				'status' => 'status_itemids',
+				'in' => 'in_itemids',
+				'out' => 'out_itemids',
+				'crc' => 'crc_itemids'
+			];
+			$selected_itemids = [];
+
+			foreach ($item_fields as $field) {
+				$selected_itemids = array_merge($selected_itemids, $this->fields_values[$field] ?? []);
+			}
+
+			$selected_itemids = array_values(array_unique($selected_itemids));
+			$selected_items = $selected_itemids
+				? API::Item()->get([
+					'output' => ['itemid', 'key_'],
+					'itemids' => $selected_itemids,
+					'webitems' => true
+				])
+				: [];
+			$selected_patterns = [];
+
+			foreach ($item_fields as $type => $field) {
+				$field_itemids = $this->fields_values[$field] ?? [];
+				$selected_patterns[$type] = [];
+
+				foreach ($selected_items as $item) {
+					if (in_array($item['itemid'], $field_itemids)
+							&& ($pattern = $this->getItemPattern($item['key_'])) !== null) {
+						$selected_patterns[$type][$pattern] = true;
+					}
+				}
+			}
+
 			$items = API::Item()->get([
 				'output' => ['itemid', 'name', 'key_', 'value_type', 'units'],
 				'hostids' => [$hostid],
-				'search' => ['key_' => 'net.if.'],
 				'webitems' => true
 			]);
 
@@ -27,53 +61,70 @@ class WidgetView extends CControllerDashboardWidgetView {
 			$item_types = [];
 
 			foreach ($items as $item) {
-				if (!preg_match('/^net\.if\.(status|in|out)\[[^\]]*?\.(\d+)\]$/', $item['key_'], $matches)) {
+				$pattern = $this->getItemPattern($item['key_']);
+
+				if ($pattern === null) {
 					continue;
 				}
 
-				$type = $matches[1];
-				$index = $matches[2];
+				$index = $this->getItemIndex($item['key_']);
+				$matched_types = [];
+
+				foreach ($selected_patterns as $type => $patterns) {
+					if (isset($patterns[$pattern])) {
+						$matched_types[] = $type;
+					}
+				}
+
+				if (!$matched_types) {
+					continue;
+				}
 
 				if (!isset($ports[$index])) {
 					$ports[$index] = [
-						'label' => '',
+						'label' => _s('Port %1$s', $index),
+						'description' => '',
 						'status' => _('No data'),
 						'status_class' => 'unknown',
 						'in' => _('No data'),
-						'out' => _('No data')
+						'out' => _('No data'),
+						'crc' => _('No data')
 					];
 				}
 
-				if ($type === 'status') {
-					$ports[$index]['label'] = preg_replace('/:\s*Operational status$/', '', $item['name']);
-				}
+				foreach ($matched_types as $type) {
+					if ($type === 'status') {
+						$ports[$index]['label'] = preg_replace('/:\s*Operational status$/', '', $item['name']);
+					}
 
-				$interface_items[] = $item;
-				$item_types[$item['itemid']] = [$type, $index];
+					$interface_items[$item['itemid']] = $item;
+					$item_types[$item['itemid']][] = [$type, $index];
+				}
 			}
 
 			if ($interface_items) {
-				$last_values = Manager::History()->getLastValues($interface_items);
+				$last_values = Manager::History()->getLastValues(array_values($interface_items));
 
-				foreach ($interface_items as $item) {
-					[$type, $index] = $item_types[$item['itemid']];
+				foreach ($interface_items as $itemid => $item) {
 					$value = $last_values[$item['itemid']][0]['value'] ?? null;
 
-					if ($type === 'status') {
-						[$ports[$index]['status'], $ports[$index]['status_class']] = $this->getStatus($value);
-					}
-					elseif ($value !== null) {
-						$ports[$index][$type] = $this->formatTraffic($value, $item['units']);
-					}
-				}
-			}
+					foreach ($item_types[$itemid] as [$type, $index]) {
+						if ($value === null) {
+							continue;
+						}
 
-			foreach ($ports as $index => &$port) {
-				if ($port['label'] === '') {
-					$port['label'] = _s('Port %1$s', $index);
+						if ($type === 'status') {
+							[$ports[$index]['status'], $ports[$index]['status_class']] = $this->getStatus($value);
+						}
+						elseif ($type === 'description') {
+							$ports[$index]['description'] = $value;
+						}
+						else {
+							$ports[$index][$type] = $this->formatTraffic($value, $item['units']);
+						}
+					}
 				}
 			}
-			unset($port);
 
 			uasort($ports, static fn(array $a, array $b): int => strnatcasecmp($a['label'], $b['label']));
 		}
@@ -85,6 +136,18 @@ class WidgetView extends CControllerDashboardWidgetView {
 				'debug_mode' => $this->getDebugMode()
 			]
 		]));
+	}
+
+	private function getItemPattern(string $key): ?string {
+		return preg_match('/^(.*\[.*?)(\d+)(\])$/', $key, $matches)
+			? $matches[1].'*'.$matches[3]
+			: null;
+	}
+
+	private function getItemIndex(string $key): string {
+		preg_match('/\[(?:.*?)(\d+)\]$/', $key, $matches);
+
+		return $matches[1];
 	}
 
 	private function getStatus(?string $value): array {
@@ -122,6 +185,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 			return rtrim(rtrim(number_format($number, 2, '.', ''), '0'), '.').' '.$labels[$unit];
 		}
 
-		return rtrim(rtrim(number_format($number, 2, '.', ''), '0'), '.').' '.$units;
+		$formatted = rtrim(rtrim(number_format($number, 2, '.', ''), '0'), '.');
+
+		return $units !== '' ? $formatted.' '.$units : $formatted;
 	}
 }

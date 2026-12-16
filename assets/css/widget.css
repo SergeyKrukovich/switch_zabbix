@@ -1,16 +1,23 @@
 .switch-ports-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(max(180px, calc((100% - 88px) / 12)), 1fr));
 	gap: 8px;
 	padding: 8px;
 }
 
 .switch-port {
+	position: relative;
 	min-width: 0;
 	padding: 10px 12px;
 	border: 1px solid #dfe3e9;
 	border-radius: 4px;
 	background: #fff;
+	outline-offset: 2px;
+}
+
+.switch-port:hover,
+.switch-port:focus {
+	z-index: 3;
 }
 
 .switch-port-title {
@@ -90,6 +97,14 @@
 	white-space: nowrap;
 }
 
+.switch-port-description {
+	overflow: hidden;
+	color: #75808a;
+	font-size: 0.85em;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .switch-port-status {
 	font-size: 0.9em;
 	font-weight: 600;
@@ -109,6 +124,33 @@
 
 .switch-port-status-unknown {
 	color: #75808a;
+}
+
+.switch-port-details {
+	position: absolute;
+	z-index: 2;
+	top: 100%;
+	left: 0;
+	display: grid;
+	gap: 5px;
+	width: 100%;
+	padding: 10px 12px;
+	box-sizing: border-box;
+	border: 1px solid #c8d0d9;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: 0 4px 12px #0002;
+	opacity: 0;
+	pointer-events: none;
+	transform: translateY(-3px);
+	transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.switch-port:hover .switch-port-details,
+.switch-port:focus .switch-port-details {
+	opacity: 1;
+	pointer-events: auto;
+	transform: translateY(0);
 }
 
 .switch-port-traffic-row {

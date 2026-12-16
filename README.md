@@ -15,6 +15,21 @@ traffic.
 
 Traffic is shown in bits per second when item units are `bps`.
 
+## Port status
+
+The status comes from the SNMP `ifOperStatus` value:
+
+| State | Meaning | Indicator |
+| --- | --- | --- |
+| Up | Interface is operational | Green |
+| Down | Interface is down | Red |
+| Testing | Interface is in testing mode | Yellow |
+| Unknown | Status cannot be determined | Gray |
+| Dormant | Interface is waiting for an external action | Yellow |
+| Not present | Interface hardware is missing | Red |
+| Lower layer down | A lower-layer interface is down | Red |
+| No data | No recent status value is available | Gray |
+
 ## Install
 
 1. Copy this module directory to `<zabbix frontend>/modules/switch_ports`.

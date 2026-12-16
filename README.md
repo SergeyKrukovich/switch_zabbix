@@ -1,7 +1,7 @@
 # Switch ports widget for Zabbix 7.0
 
 A dashboard widget that displays switch interfaces as port cards with an RJ-45
-icon, discovered interface label, operational status, and incoming/outgoing
+icon, configurable port label, operational status, and incoming/outgoing
 traffic.
 
 ## Requirements
@@ -24,8 +24,15 @@ from 1 to 7.
 When updating an existing widget, open its settings and save once to migrate
 previously selected items.
 
-The port description is shown on the card. Traffic and CRC values appear when
-you hover over a port (or focus it with the keyboard). Traffic is shown in bits
+By default ports are labeled sequentially as `Port 1`, `Port 2`, etc. You can
+instead label them using a tag on the selected description item: choose the
+tag name offered in **Port label tag**. The matching port item's tag value is
+then used as its label.
+
+Choose which traffic and CRC rows to show in the hover panel. Set **Ports per
+row** to a value from 1 to 12. The settings dialog includes a preview of the
+port cards and updates it when the width and hover rows change. The hover
+panel uses a light-gray background for readability. Traffic is shown in bits
 per second when the selected item's units are `bps`.
 
 The widget also displays the host name, its primary interface IP address, and
@@ -35,8 +42,7 @@ for transitional states, and gray when the status is unknown.
 Card backgrounds and text adapt to the selected Zabbix theme, including dark
 themes.
 
-The layout shows up to 12 ports per row; narrower dashboard columns will fit
-fewer.
+The grid uses the configured number of columns (1 to 12) within the widget width.
 
 ## Port status
 

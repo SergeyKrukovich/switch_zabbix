@@ -6,6 +6,7 @@ use API;
 use CControllerDashboardWidgetView;
 use CControllerResponseData;
 use Manager;
+use Modules\SwitchPorts\Widget;
 
 class WidgetView extends CControllerDashboardWidgetView {
 
@@ -88,11 +89,19 @@ class WidgetView extends CControllerDashboardWidgetView {
 				}
 			}
 
-			$items = API::Item()->get([
+			$label_mode = (int) ($this->fields_values['label_mode'] ?? Widget::LABEL_PORT_NUMBER);
+			$label_tag = $this->fields_values['label_tag'] ?? '';
+			$item_options = [
 				'output' => ['itemid', 'name', 'key_', 'value_type', 'units'],
 				'hostids' => [$hostid],
 				'webitems' => true
-			]);
+			];
+
+			if ($label_mode === Widget::LABEL_ITEM_TAG && $label_tag !== '') {
+				$item_options['selectTags'] = ['tag', 'value'];
+			}
+
+			$items = API::Item()->get($item_options);
 
 			$interface_items = [];
 			$item_types = [];
@@ -120,6 +129,7 @@ class WidgetView extends CControllerDashboardWidgetView {
 				if (!isset($ports[$index])) {
 					$ports[$index] = [
 						'label' => _s('Port %1$s', $index),
+						'label_tag' => '',
 						'description' => '',
 						'status' => _('No data'),
 						'status_class' => 'unknown',
@@ -130,8 +140,13 @@ class WidgetView extends CControllerDashboardWidgetView {
 				}
 
 				foreach ($matched_types as $type) {
-					if ($type === 'status') {
-						$ports[$index]['label'] = preg_replace('/:\s*Operational status$/', '', $item['name']);
+					if ($type === 'description' && $label_mode === Widget::LABEL_ITEM_TAG && $label_tag !== '') {
+						foreach ($item['tags'] as $tag) {
+							if ($tag['tag'] === $label_tag) {
+								$ports[$index]['label_tag'] = $tag['value'];
+								break;
+							}
+						}
 					}
 
 					$interface_items[$item['itemid']] = $item;
@@ -163,8 +178,18 @@ class WidgetView extends CControllerDashboardWidgetView {
 				}
 			}
 
-			uasort($ports, static fn(array $a, array $b): int => strnatcasecmp($a['label'], $b['label']));
+			uksort($ports, 'strnatcmp');
+
+			foreach ($ports as $index => &$port) {
+				$port['label'] = $label_mode === Widget::LABEL_ITEM_TAG && $port['label_tag'] !== ''
+					? $port['label_tag']
+					: _s('Port %1$s', $index);
+			}
+			unset($port);
 		}
+
+		$visible_metrics = $this->fields_values['visible_metrics']
+			?? [Widget::METRIC_IN, Widget::METRIC_OUT, Widget::METRIC_CRC];
 
 		$this->setResponse(new CControllerResponseData([
 			'name' => $this->getInput('name', $this->widget->getDefaultName()),
@@ -172,6 +197,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 			'host_ip' => $host_ip,
 			'host_sysdescr' => $host_sysdescr,
 			'ports' => array_values($ports),
+			'visible_metrics' => $visible_metrics,
+			'columns' => (int) ($this->fields_values['columns'] ?? 12),
 			'user' => [
 				'debug_mode' => $this->getDebugMode()
 			]

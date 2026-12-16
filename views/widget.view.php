@@ -5,8 +5,12 @@
  * @var array $data
  */
 
+use Modules\SwitchPorts\Widget;
+
 $view = new CWidgetView($data);
-$grid = (new CDiv())->addClass('switch-ports-grid');
+$grid = (new CDiv())
+	->addClass('switch-ports-grid')
+	->addStyle('--switch-port-columns: '.max(1, min(12, $data['columns'])).';');
 $host_identity = $data['host_name'];
 
 if ($data['host_ip'] !== '') {
@@ -43,6 +47,25 @@ else {
 				->addClass('switch-port-status switch-port-status-'.$port['status_class'])
 		);
 
+		$detail_rows = [];
+		$metric_labels = [
+			'in' => _('In'),
+			'out' => _('Out'),
+			'crc' => _('CRC')
+		];
+		$metric_ids = [
+			'in' => Widget::METRIC_IN,
+			'out' => Widget::METRIC_OUT,
+			'crc' => Widget::METRIC_CRC
+		];
+
+		foreach ($metric_labels as $metric => $label) {
+			if (in_array($metric_ids[$metric], $data['visible_metrics'])) {
+				$detail_rows[] = (new CDiv([new CSpan($label), new CSpan($port[$metric])]))
+					->addClass('switch-port-traffic-row');
+			}
+		}
+
 		$icon = (new CDiv([
 			(new CDiv())->addClass('switch-port-icon-contacts'),
 			(new CDiv())->addClass('switch-port-icon-jack')
@@ -56,11 +79,7 @@ else {
 					$icon,
 					$heading->addClass('switch-port-heading')
 				]))->addClass('switch-port-title'),
-				(new CDiv([
-					(new CDiv([new CSpan(_('In')), new CSpan($port['in'])]))->addClass('switch-port-traffic-row'),
-					(new CDiv([new CSpan(_('Out')), new CSpan($port['out'])]))->addClass('switch-port-traffic-row'),
-					(new CDiv([new CSpan(_('CRC')), new CSpan($port['crc'])]))->addClass('switch-port-traffic-row')
-				]))->addClass('switch-port-details')
+				(new CDiv($detail_rows))->addClass('switch-port-details')
 			]))
 				->addClass('switch-port')
 				->setAttribute('tabindex', '0')

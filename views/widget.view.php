@@ -7,6 +7,15 @@
 
 $view = new CWidgetView($data);
 $grid = (new CDiv())->addClass('switch-ports-grid');
+$host_identity = $data['host_name'];
+
+if ($data['host_ip'] !== '') {
+	$host_identity .= ' ('.$data['host_ip'].')';
+}
+
+if ($host_identity !== '') {
+	$view->addItem((new CDiv($host_identity))->addClass('switch-host-identity'));
+}
 
 if (!$data['ports']) {
 	$grid->addItem((new CDiv(_('No interface items found')))->addClass('switch-port-empty'));
@@ -27,8 +36,7 @@ else {
 
 		$icon = (new CDiv([
 			(new CDiv())->addClass('switch-port-icon-contacts'),
-			(new CDiv())->addClass('switch-port-icon-jack'),
-			(new CDiv())->addClass('switch-port-icon-led')
+			(new CDiv())->addClass('switch-port-icon-jack')
 		]))
 			->addClass('switch-port-icon switch-port-icon-'.$port['status_class'])
 			->setAttribute('aria-hidden', 'true');

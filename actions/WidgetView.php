@@ -13,9 +13,32 @@ class WidgetView extends CControllerDashboardWidgetView {
 		$hostids = $this->fields_values['override_hostid'] ?? [];
 		$hostid = is_array($hostids) ? reset($hostids) : $hostids;
 		$ports = [];
+		$host_name = '';
+		$host_ip = '';
 
 		if ((!$this->isTemplateDashboard() || $hostids) && $hostid !== false && $hostid !== null
 				&& $hostid !== '') {
+			$hosts = API::Host()->get([
+				'output' => ['hostid', 'name'],
+				'hostids' => [$hostid],
+				'selectInterfaces' => ['ip', 'main']
+			]);
+			$host = reset($hosts);
+
+			if ($host) {
+				$host_name = $host['name'];
+				$interfaces = $host['interfaces'];
+
+				usort($interfaces, static fn(array $a, array $b): int => (int) $b['main'] <=> (int) $a['main']);
+
+				foreach ($interfaces as $interface) {
+					if ($interface['ip'] !== '') {
+						$host_ip = $interface['ip'];
+						break;
+					}
+				}
+			}
+
 			$item_fields = [
 				'description' => 'description_itemids',
 				'status' => 'status_itemids',
@@ -131,6 +154,8 @@ class WidgetView extends CControllerDashboardWidgetView {
 
 		$this->setResponse(new CControllerResponseData([
 			'name' => $this->getInput('name', $this->widget->getDefaultName()),
+			'host_name' => $host_name,
+			'host_ip' => $host_ip,
 			'ports' => array_values($ports),
 			'user' => [
 				'debug_mode' => $this->getDebugMode()

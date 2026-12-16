@@ -29,6 +29,8 @@ The widget also displays the host name, its primary interface IP address, and
 the latest value of the host item with key `sysDescr.0` (when available).
 Each port's bottom-edge status bar uses green for Up, gray for Down, yellow
 for transitional states, and gray when the status is unknown.
+Card backgrounds and text adapt to the selected Zabbix theme, including dark
+themes.
 
 The layout shows up to 12 ports per row; narrower dashboard columns will fit
 fewer.

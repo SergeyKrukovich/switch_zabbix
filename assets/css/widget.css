@@ -15,8 +15,8 @@
 	display: flex;
 	gap: 6px;
 	padding: 2px 16px 0;
-	color: #596675;
 	font-size: 0.95em;
+	opacity: 0.85;
 }
 
 .switch-host-sysdescr-key {
@@ -27,9 +27,10 @@
 	position: relative;
 	min-width: 0;
 	padding: 10px 12px;
-	border: 1px solid #dfe3e9;
+	border: 1px solid rgba(127, 140, 153, 0.45);
 	border-radius: 4px;
-	background: #fff;
+	background: rgba(127, 140, 153, 0.08);
+	color: inherit;
 	outline-offset: 2px;
 }
 
@@ -119,7 +120,7 @@
 
 .switch-port-description {
 	overflow: hidden;
-	color: #75808a;
+	opacity: 0.75;
 	font-size: 0.95em;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -131,19 +132,19 @@
 }
 
 .switch-port-status-up {
-	color: #18852b;
+	color: #168d31;
 }
 
 .switch-port-status-down {
-	color: #707b87;
+	color: #929eaa;
 }
 
 .switch-port-status-warning {
-	color: #b36b00;
+	color: #d89013;
 }
 
 .switch-port-status-unknown {
-	color: #75808a;
+	color: #929eaa;
 }
 
 .switch-port-details {
@@ -156,9 +157,9 @@
 	width: 100%;
 	padding: 10px 12px;
 	box-sizing: border-box;
-	border: 1px solid #c8d0d9;
+	border: 1px solid rgba(127, 140, 153, 0.6);
 	border-radius: 4px;
-	background: #fff;
+	background: inherit;
 	box-shadow: 0 4px 12px #0002;
 	opacity: 0;
 	pointer-events: none;
@@ -184,5 +185,5 @@
 	grid-column: 1 / -1;
 	padding: 24px;
 	text-align: center;
-	color: #75808a;
+	opacity: 0.75;
 }

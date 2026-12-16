@@ -1,0 +1,58 @@
+.switch-ports-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 8px;
+	padding: 8px;
+}
+
+.switch-port {
+	min-width: 0;
+	padding: 10px 12px;
+	border: 1px solid #dfe3e9;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.switch-port-label {
+	overflow: hidden;
+	margin-bottom: 8px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.switch-port-status {
+	margin-bottom: 8px;
+	font-size: 0.9em;
+	font-weight: 600;
+}
+
+.switch-port-status-up {
+	color: #278b30;
+}
+
+.switch-port-status-down {
+	color: #d32f2f;
+}
+
+.switch-port-status-warning {
+	color: #b36b00;
+}
+
+.switch-port-status-unknown {
+	color: #75808a;
+}
+
+.switch-port-traffic-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 0.9em;
+}
+
+.switch-port-empty {
+	grid-column: 1 / -1;
+	padding: 24px;
+	text-align: center;
+	color: #75808a;
+}
